@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6d8e3">
+  <meta name="description" content="">
+  <title>۱۰۰</title>
+  <style>
+    :root {
+      --ink: #633c50;
+      --ink-soft: #80596b;
+      --rose: #d889a8;
+      --rose-deep: #b75c80;
+      --paper: #fff9fa;
+      --paper-warm: #fff3f5;
+      --gold: #cda77e;
+      --shadow: 0 22px 70px rgba(91, 45, 68, .19), 0 3px 12px rgba(91, 45, 68, .09);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 16% 12%, rgba(255,255,255,.78), transparent 36%),
+        radial-gradient(ellipse at 88% 82%, rgba(239,167,194,.42), transparent 36%),
+        linear-gradient(140deg, #f9e8ed 0%, #f2d3df 44%, #e9c4d4 100%);
+      font-family: "Vazirmatn", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 42vmin; height: 42vmin;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 50%;
+      filter: blur(.2px);
+    }
+    body::before { top: -24vmin; left: -18vmin; box-shadow: 0 0 0 18px rgba(255,255,255,.06), 0 0 0 38px rgba(255,255,255,.04); }
+    body::after { bottom: -27vmin; right: -18vmin; box-shadow: 0 0 0 18px rgba(255,255,255,.06), 0 0 0 38px rgba(255,255,255,.04); }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 100%; height: 100svh;
+      min-height: 480px;
+      padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+      perspective: 1800px;
+    }
+    .book {
+      position: relative;
+      width: min(100%, 760px);
+      height: min(94svh, 1000px);
+      min-height: 440px;
+      border-radius: 25px;
+      filter: drop-shadow(0 16px 28px rgba(112, 58, 82, .12));
+      transform-style: preserve-3d;
+    }
+    .page {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.78);
+      border-radius: 25px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.98), transparent 52%),
+        linear-gradient(145deg, var(--paper) 0%, #fff5f7 55%, #faeaf0 100%);
+      box-shadow: var(--shadow), inset 0 0 0 7px rgba(255,255,255,.34), inset 0 0 55px rgba(204,132,160,.07);
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+    .page::before {
+      content: "";
+      position: absolute; inset: 13px;
+      border: 1px solid rgba(198,143,164,.19);
+      border-radius: 17px;
+      pointer-events: none;
+    }
+    .page-content {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(183,92,128,.35) transparent;
+      padding: clamp(28px, 5vw, 54px) clamp(58px, 9vw, 82px) clamp(34px, 6vw, 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(18px, 3.4vh, 32px);
+      text-align: center;
+      z-index: 1;
+    }
+    .page-content::-webkit-scrollbar { width: 4px; }
+    .page-content::-webkit-scrollbar-thumb { background: rgba(183,92,128,.28); border-radius: 9px; }
+
+    .number {
+      margin: 0;
+      padding: 0;
+      font-family: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif;
+      font-size: clamp(108px, 26vw, 190px);
+      line-height: .95;
+      font-weight: 700;
+      letter-spacing: 0;
+      direction: rtl;
+      color: transparent;
+      background: linear-gradient(145deg, #f3c6d5 5%, #bf6e91 48%, #e0a9bc 76%, #a95b7c 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      filter: drop-shadow(0 7px 9px rgba(155,76,109,.17));
+    }
+    .copy {
+      width: 100%;
+      margin: 0;
+      color: #694357;
+      font-size: clamp(15px, 2.25vw, 19px);
+      line-height: 2.18;
+      font-weight: 450;
+      text-align: right;
+      white-space: pre-line;
+      text-wrap: pretty;
+    }
+    .first-copy { font-size: clamp(14px, 2.05vw, 18px); line-height: 2.1; }
+    .final-copy { font-size: clamp(14px, 1.95vw, 17px); line-height: 2.12; }
+    .poem {
+      width: 100%;
+      margin: 0;
+      color: #9f5776;
+      font-size: clamp(17px, 2.5vw, 21px);
+      font-weight: 600;
+      line-height: 2;
+      text-align: center;
+      white-space: pre-line;
+    }
+    .signature { width: 100%; text-align: right; color: #805069; line-height: 2.2; font-size: clamp(16px, 2.2vw, 19px); }
+    .page-image {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      max-height: 68svh;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(100,53,75,.12);
+      background: rgba(255,255,255,.35);
+    }
+    .image-only {
+      justify-content: center;
+      padding-top: 30px;
+      padding-bottom: 30px;
+    }
+    .image-only .page-image { max-height: 82svh; max-width: 100%; box-shadow: 0 10px 30px rgba(100,53,75,.09); }
+    .page-image.no-frame { border-radius: 8px; box-shadow: none; background: transparent; }
+
+    .nav {
+      position: absolute;
+      z-index: 10;
+      top: 50%;
+      width: 48px; height: 48px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.94);
+      border-radius: 50%;
+      color: #a64f76;
+      background: rgba(255,249,251,.91);
+      box-shadow: 0 5px 18px rgba(119,57,84,.15), inset 0 1px 0 #fff;
+      transform: translateY(-50%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .2s ease, background .2s ease, opacity .2s ease;
+      backdrop-filter: blur(8px);
+    }
+    .nav:active { transform: translateY(-50%) scale(.92); }
+    .nav svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-next { right: 13px; }
+    .nav-prev { left: 13px; }
+    .nav[hidden] { display: none; }
+    .nav:focus-visible { outline: 3px solid rgba(183,92,128,.35); outline-offset: 3px; }
+
+    .turner {
+      position: absolute;
+      z-index: 7;
+      inset: 0;
+      transform-origin: right center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      display: none;
+    }
+    .turner.active { display: block; animation: pageTurn .78s cubic-bezier(.62,.02,.27,1) forwards; }
+    .turn-face {
+      position: absolute; inset: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 25px;
+      background: linear-gradient(145deg, #fff9fa, #f8e2ea);
+      box-shadow: 0 10px 38px rgba(87,39,63,.18);
+      backface-visibility: hidden;
+    }
+    .turn-face.front { transform: rotateY(0deg); }
+    .turn-face.back { transform: rotateY(180deg); }
+    .turn-face .page-content { padding-top: clamp(28px, 5vw, 54px); }
+    @keyframes pageTurn {
+      0% { transform: rotateY(0deg); box-shadow: none; }
+      45% { box-shadow: -22px 0 42px rgba(85,40,60,.22); }
+      100% { transform: rotateY(-180deg); box-shadow: none; }
+    }
+    .book.is-flipping .nav { opacity: 0; pointer-events: none; }
+
+    @media (max-width: 560px) {
+      .stage { padding: max(8px, env(safe-area-inset-top)) 7px max(8px, env(safe-area-inset-bottom)); }
+      .book { width: 100%; height: calc(100svh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))); min-height: 440px; }
+      .page, .turn-face { border-radius: 19px; }
+      .page::before { inset: 9px; border-radius: 13px; }
+      .page-content { padding: 30px 54px 35px 48px; gap: 18px; }
+      .number { font-size: clamp(112px, 31vw, 156px); letter-spacing: -7px; }
+      .copy { font-size: 15px; line-height: 2.08; }
+      .first-copy, .final-copy { font-size: 14px; line-height: 2.02; }
+      .poem { font-size: 17px; line-height: 1.9; }
+      .page-image { max-height: 69svh; border-radius: 11px; }
+      .image-only { padding: 22px 48px 22px 48px; }
+      .image-only .page-image { max-height: 80svh; }
+      .nav { width: 41px; height: 41px; }
+      .nav svg { width: 20px; height: 20px; }
+      .nav-next { right: 7px; }
+      .nav-prev { left: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+      .turner.active { animation-duration: .18s; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="book" id="book" aria-live="polite">
+      <section class="page" id="page" aria-label="صفحه">
+        <div class="page-content" id="pageContent"></div>
+      </section>
+      <div class="turner" id="turner" aria-hidden="true">
+        <div class="turn-face front" id="turnFront"></div>
+        <div class="turn-face back" id="turnBack"></div>
+      </div>
+      <button class="nav nav-prev" id="prev" type="button" aria-label="صفحه قبل" hidden>
+        <svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6M9 12h12"/></svg>
+      </button>
+      <button class="nav nav-next" id="next" type="button" aria-label="صفحه بعد">
+        <svg viewBox="0 0 24 24"><path d="M9 18 15 12 9 6M15 12H3"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- برای استفاده از موسیقی مجاز، فایل خودتان را با نام music.mp3 کنار index.html قرار دهید. -->
+  <audio id="music" src="music.mp3" autoplay loop preload="auto" playsinline></audio>
+
+  <script>
+    const pages = [
+      `<h1 class="number">۱۰۰</h1>
+       <p class="copy first-copy">سلام به خوش قلب ترین دختر جهان
+چند وقتی بود که داشتم روز شماری میکردم تا به این روز برسه، و با خودم فکر میکردم که چطور میتونم خوشحالت کنم یا چیزی بهت بدم ، شاید با خودت فکر کرده باشی چرا  من همیشه دنبال اینم ی کاری برا تو بکنم ، خب من عاشقتم ، و واقعا همیشه سعی میکنم ورژن قوی و خوبی از خودم رو برای تو بذارم ، چون میدونم لیاقت تو بهترین هاست ، و من همیشه سعی میکنم بهترین هارو برای تو جور کنم و همه کار برا تو میکنم ، فقط به خاطر تو 
+هر کاری که فکر کنم ممکنه خوشحالت کنه ، چه کادو باشه چ شعر یا هرچیزی، و واقعا خوشحالم که تو این مسیر باهاتم و هر وقت که باهات حرف میزنم حالم خوب میشه ، اصلا انگار ی آدم دیگه میشم وقتی با تو حرف میزنم،۱۰۰ روز از اولین باری که حرف زدیم گذشت و چقدر زمان زود گذشت برا من ، میگن وقتی داره بهت خوش میگذره زمان سریع میشه ، همین بود برا من</p>`,
+      `<img class="page-image no-frame" src="assets/chat-first.jpg" alt="">`,
+      `<p class="copy">خب حقیقتا اصلا فکرشم نمیکردم که همچین کاری بخوای بکنی😂 ولی همینجا بود که دیگه رسما مخ منو زدی دختر
+اصلا تموم شدم رفت😂
+هنوزم هر چند وقت ی بار میام نگاش میکنم و قربون انگشتای قشنگت میرم</p>
+       <img class="page-image" src="assets/hand-nails.jpg" alt="">`,
+      `<p class="copy">حقیقتا دوست نداشتم این پیام هارو بهت نشون بدم ولی اخرسر ک قراره خودت ببینی ، گفتم از همین الان داشته باشیش ، که چقدر دلم برات تنگ شده بود و چقدر ناراحت بودم</p>
+       <img class="page-image" src="assets/chat-missing.jpg" alt="">`,
+      `<p class="copy">چون دوست داشتی گفتم برات درست کنم</p>
+       <img class="page-image" src="assets/fingerprint-drawing.jpg" alt="">`,
+      `<p class="poem">مبتلای چشم تو درمان نمیخواهد عزیز
+زل بزن در چشم من بهبود می‌یابم خودم</p>
+       <p class="copy final-copy">اوینم ، قربون اون چشای قشنگت بشم من که از همه چیز تو جهان خوشگل تره ، قربون اون دل قشنگت بشم که انقدر مهربونی،  هیچوقت کم نیار ، هیچوقت عوض نشو 
+من تا آخرین لحظه پیشتم، از طی این ۱۰۰ روز من روزای اول متوجه خیلی چیزا شدم ، که بهت گفتم من وفاداری رو به تو نشون میدم ، من تا آخرش باهات میمونم 
+تمام حرفات برات مهمه، تمام مشکلاتت برا من مهمه 
+و اصلا حالم بد نمیشه ، من دوست ندارم کسی باشم که روی خوشحالتو فقط ببینم ، همه ما انسان ها بعضی روزا ضعیفیم بعضی روزا خسته ایم ، و من دوست دارم نقطه امن تو باشم تا هر وقت خسته بودی هر وقت ناراحت بودی بهم بگی و من پیشت باشم. 
+اگه میبینی بعضی وقتا چیزی میگم یا حالا اگه از بعضی کارام ناراحت میشی حتما بهم بگو 
+من سعی کنم اینطور رفتار نکنم تا حالت بد نشه 
+و باور کن هیچوقت دوست ندارم ناراحت بشی ، و نه کسی حق داره ناراحتت کنه ، کسی حق نداره به تو چیزی بگه که ناراحت بشی ، البته میدونم دختر قوی هستی و از پس خودت بر میای ولی خواستم بدونی هر چیزی هم شد من اینجام،  تو بد ترین کارم بکنی،  آدمم بکشی من پشتتم</p>
+       <div class="signature">از طرف آرتین<br>دوست دارم</div>`
+    ];
+
+    const pageHost = document.getElementById('pageContent');
+    const pageShell = document.getElementById('page');
+    const book = document.getElementById('book');
+    const turner = document.getElementById('turner');
+    const turnFront = document.getElementById('turnFront');
+    const turnBack = document.getElementById('turnBack');
+    const nextButton = document.getElementById('next');
+    const prevButton = document.getElementById('prev');
+    const music = document.getElementById('music');
+    let current = 0;
+    let flipping = false;
+
+    function pageMarkup(index) {
+      return `<div class="page-content${index === 1 ? ' image-only' : ''}">${pages[index]}</div>`;
+    }
+    function render(index) {
+      pageHost.innerHTML = pages[index];
+      pageHost.classList.toggle('image-only', index === 1);
+      pageHost.scrollTop = 0;
+      prevButton.hidden = index === 0;
+      nextButton.hidden = index === pages.length - 1;
+    }
+
+    function prepareFace(node, index) {
+      node.innerHTML = pageMarkup(index);
+      const content = node.querySelector('.page-content');
+      if (index === 1 && content) content.classList.add('image-only');
+    }
+
+    function tryMusic() {
+      if (!music || !music.paused) return;
+      const result = music.play();
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    }
+
+    function turn(direction) {
+      if (flipping) return;
+      const target = current + direction;
+      if (target < 0 || target >= pages.length) return;
+      tryMusic();
+      flipping = true;
+      book.classList.add('is-flipping');
+      prepareFace(turnFront, current);
+      prepareFace(turnBack, target);
+      turner.classList.remove('active');
+      void turner.offsetWidth;
+      turner.classList.add('active');
+      window.setTimeout(() => {
+        current = target;
+        render(current);
+        turner.classList.remove('active');
+        book.classList.remove('is-flipping');
+        flipping = false;
+      }, 790);
+    }
+
+    nextButton.addEventListener('click', () => turn(1));
+    prevButton.addEventListener('click', () => turn(-1));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') turn(1);
+      if (event.key === 'ArrowLeft') turn(-1);
+    });
+
+    render(current);
+    // Attempt audible autoplay immediately. Browsers may block sound until a user gesture.
+    window.addEventListener('load', tryMusic, { once: true });
+    window.addEventListener('pointerdown', tryMusic, { once: true, passive: true });
+    tryMusic();
+  </script>
+</body>
+</html>
